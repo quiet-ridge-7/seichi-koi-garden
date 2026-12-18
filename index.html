@@ -1,0 +1,310 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>静池｜錦鯉の庭</title>
+<style>
+body{margin:0;background:#092e32;color:ivory;font:15px system-ui}canvas{position:fixed;inset:0;touch-action:none}header{position:fixed;top:calc(18px + env(safe-area-inset-top));left:22px;right:18px;display:flex;align-items:center;gap:9px;pointer-events:none}strong{font:28px serif;letter-spacing:6px;text-shadow:0 1px 7px black;margin-right:auto}small{display:block;font:10px Georgia;letter-spacing:4px}button,select{pointer-events:auto;border:1px solid #fff5;background:#102c30bb;color:ivory;border-radius:24px;padding:12px;font:inherit}svg{width:21px;height:21px;display:block;stroke:currentColor;fill:none;stroke-width:1.6}footer{position:fixed;bottom:calc(6% + env(safe-area-inset-bottom));width:100%;text-align:center;pointer-events:none;transition:opacity 1s}span{background:#061d25ad;padding:13px 20px;border-radius:30px;font:15px serif;letter-spacing:1px}dialog{background:#123435;color:ivory;border:1px solid #fff3;border-radius:24px;padding:24px;width:min(310px,78vw)}dialog::backdrop{background:#00151966}label{display:flex;align-items:center;justify-content:space-between;margin:18px 0}input{accent-color:#efad71}p{line-height:1.8;color:#c9dcda}h2{font:23px serif}a{color:ivory}
+</style>
+<video id="eyeVideo" aria-hidden="true" style="position:fixed;left:0;top:0;width:2px;height:2px;pointer-events:none" muted playsinline></video><canvas id="pond"></canvas><header><strong>静池<small>SEICHI</small></strong><div id="playing" style="pointer-events:auto;cursor:pointer;font-size:12px;text-shadow:0 1px 4px black"></div><button id="chartButton" aria-label="タッチ記録"><svg viewBox="0 0 24 24"><path d="M3 3v17h18M7 16v-5m5 5V5m5 11V8"/></svg></button><button id="moon" title="入眠モード" aria-label="入眠モード"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg></button><button id="sound" aria-label="音の切り替え"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path id="wave" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button><button aria-label="池の設定" onclick="document.getElementById('panel').showModal()"><svg viewBox="0 0 24 24"><path d="M2 7h5m4 0h11M2 17h11m4 0h5"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button></header>
+<footer id="hint"><span>水面に指を置いて、ゆっくり動かしてください</span></footer>
+<style>
+#panel{padding:0;width:min(390px,92vw);max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;color-scheme:dark}
+#panel .bar{position:sticky;top:0;z-index:1;background:#123435;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:1px solid #fff2}
+.bar h2{margin:0}.bar button{background:#d8ebdc;color:#173733;padding:9px 21px}
+#panel section{padding:0 22px 22px}#panel label{margin:12px 0;min-height:36px}#panel .slider{flex-wrap:wrap}#panel output{color:#ffc692;font-variant-numeric:tabular-nums}#panel input[type=range]{width:100%;height:32px;margin:0}
+#panel input[type=checkbox]{width:22px;height:22px}#panel details{border-top:1px solid #fff2;padding:0 0 6px}summary{padding:16px 0 10px;cursor:pointer}#panel p{font-size:13px;margin:6px 0 14px}#panel select{padding:8px 13px}#panel h3{font-size:13px;color:#b2d8c9;letter-spacing:2px;margin:20px 0 4px}#panel audio{width:100%;margin-bottom:10px}
+</style><dialog id="panel" aria-label="池の設定"><div class="bar"><h2>池の設定</h2><button onclick="document.getElementById('panel').close()">完了</button></div><section><button style="width:100%;margin-top:14px" onclick="document.getElementById('eyePanel').showModal()" id="eyeMenu">瞬目率・閉眼率を確認</button><button id="showCharts" style="width:100%;margin-top:14px">タッチ・瞬目・閉眼記録を見る</button><button id="nightToggle" style="width:100%;margin-top:16px;background:#35394b;color:#ffe2ae">入眠モードを始める</button><p id="nightInfo">15分かけて夕暮れから月夜へ。呼吸の輪が消え、最後は暗転して音が止まります。月のボタンでいつでも終了できます。</p><h3>音</h3><label>音を流す<input type="checkbox" id="on" autocomplete="off" checked></label><label class="slider">水音<output id="waterVal">55%</output><input id="water" type="range" value="55"></label><label class="slider">ビート音<output id="levelVal">20%</output><input id="level" type="range" value="20"></label><label>バイノーラルビート<input id="beat" checked type="checkbox"></label><p id="frequencies"></p><h3>時間と呼吸</h3><label>時間<select id="duration"><option value="0">制限なし</option><option value="180">3分</option><option value="300">5分</option><option value="600">10分</option></select></label><label>呼吸ガイドを表示<input type="checkbox" id="breath" checked></label><p>光の輪に合わせて、4秒で吸い、6秒で吐きます。楽な範囲でお使いください。</p><details><summary>ビートの高さと周波数差</summary><label>音の高さ<select id="pitch"><option value="250">250 Hz</option><option value="150">150 Hz</option><option value="200">200 Hz</option><option value="440">440 Hz</option><option value="660">660 Hz</option></select></label><label>左右の周波数差<select id="gap"><option value="6">6 Hz</option><option value="3">3 Hz</option><option value="8">8 Hz</option><option value="9">9 Hz</option><option value="12">12 Hz</option></select></label><p>左右の音をステレオイヤホンで聴き比べられます。</p><button id="waterOnly">水音だけ</button> <button id="solo">ビートだけ</button><p><button id="both">両方を流す</button></p></details><details><summary>音が聞こえないとき</summary><label>端末で直接合成<input id="mode" type="checkbox"></label><p id="detail"></p><p>左右の確認音は左2秒、右2秒、両耳6秒です（200 / 208 Hz）。</p><audio id="testSound" controls preload="none"></audio><button id="restartSound">池の音に戻す</button></details><details><summary>記録とやり直し</summary><p id="stats"></p><button id="csv">CSVを保存</button> <button id="reset">最初から</button><p>最初から始めると今回の記録は消えます。</p></details></section></dialog>
+<audio id="mainAudio" autoplay playsinline loop preload="auto"></audio><style>header{transition:opacity 2s}#moon[aria-pressed=true]{color:#ffdc92;background:#35394b}#nightEnd{position:fixed;inset:0;background:black;border:0;border-radius:0;width:100%;height:100%;z-index:10}body{background:black}</style><button hidden id="nightEnd" aria-label="入眠モード終了。タップして池に戻る"></button><style>#historyView{box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;padding:0;background:#09292e}#historyView article{max-width:620px;margin:auto;padding:0 18px 40px}#historyView nav{position:sticky;top:0;background:#09292e;display:flex;align-items:center;justify-content:space-between;padding:12px 0}#historyView section{background:#12383b;border-radius:16px;padding:14px;margin:12px 0}#historyView p{font-size:13px}#reading{color:#ffe0ac}#saveTouches:disabled{opacity:.45}@media(max-width:450px){header{left:10px;right:10px;gap:4px}header button{padding:8px}header strong{font-size:20px;letter-spacing:2px}#playing{max-width:70px}}</style>
+<dialog id="historyView" aria-label="タッチ記録"><article><nav><h2>タッチ・瞬目・閉眼記録</h2><button onclick="document.getElementById('historyView').close()">戻る</button></nav><label><b id="summaryLine"></b><select id="intervalSize" aria-label="集計間隔"><option value="1">1秒ごと</option><option value="10" selected>10秒ごと</option><option value="30">30秒ごと</option><option value="60">1分ごと</option></select></label><section>瞬目率（回/分）<div id="blinkChart"></div><p id="blinkDetail"></p><p>各区間の瞬目回数を、有効追跡時間（分）で割った値です。</p></section><section>閉眼率（%）<div id="closedChart"></div><p id="closedDetail"></p></section><section>タッチ回数（回／区間）<div id="counts"></div></section><section>平均移動速度（px／秒）<div id="speeds"></div></section><b id="reading"></b><p>横軸は経過時間（分・秒）。グラフをタップすると、その区間の値を確認できます。</p><p>水面に指を置くたびに1回。速度は移動距離を触れていた時間で割ります。静止は0、触れていない区間は空白です。</p><button id="saveTouches">1秒ごとのCSVを保存</button><p>再読み込み、時間設定の変更、最初からのやり直しで記録は消えます。</p></article></dialog><style>#eyePanel{width:min(96vw,820px);box-sizing:border-box;padding:14px;max-height:94dvh;overflow:auto}#eyeField{position:relative;width:100%;aspect-ratio:4/3;background:black}#eyeField video,#eyeField canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}#eyeValues{font-variant-numeric:tabular-nums}#eyePanel p{margin:8px 0}#eyePanel nav{display:flex;align-items:center;justify-content:space-between}</style>
+<dialog id="eyePanel" aria-label="瞬目率・閉眼率"><nav><h2>瞬目率・閉眼率</h2><button id="eyeReturn">池に戻る</button></nav><div id="eyeField"><canvas id="eyeMarks"></canvas></div><small id="eyeSize"></small><p id="eyeMsg">測定開始後は池に戻っても計測が続きます。校正中は自然に両目を開けてください。</p><p id="eyeValues">瞬目率 — 回/分　｜　閉眼率 —</p><button id="eyeStart" onclick="this.nextElementSibling.nextElementSibling.textContent='計測機能を準備中…'">測定開始</button> <button id="eyeStop" disabled>停止</button><small></small><p>瞬目率は有効追跡時間1分あたりの瞬目回数。閉眼率は両目の開きが校正時の20%以下だった時間の割合です。映像は端末内で処理します。</p></dialog>
+<script type="module" src="face/camera.mjs?v=27" onerror="document.getElementById('eyeMsg').textContent='計測機能を読み込めません。再読み込みしてください。'"></script><script>
+(()=>{
+if(window.pondReady)return
+const [pond,on,reset,duration,csv,hint,panel,breath,stats]='pond on reset duration csv hint panel breath stats'.split(' ').map(id=>document.getElementById(id))
+const c=pond.getContext('2d'),T=Math.PI*2,S=Math.sin,C=Math.cos,R=Math.random,D=Math.hypot,cl=x=>Math.max(0,Math.min(1,x)),layer=()=>document.createElement('canvas').getContext('2d'),b=layer()
+let voyage=0,travel=0,w,h,u,t=0,age=0,last=0,p=null,calm=0,rings=[],log=[],started=false,done=false,speed=0,dist=0
+function oval(g,x,y,a,b,color,r=0){g.beginPath();g.ellipse(x,y,a,b,r,0,T);g.fillStyle=color;g.fill()}
+function glow(g,x,y,r,a,z){let f=g.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,a);f.addColorStop(1,z);oval(g,x,y,r,r,f)}
+function size(){w=innerWidth||390;h=innerHeight||844;u=Math.min(w,h,700);let d=Math.min(2,devicePixelRatio);for(let g of [b,c]){g.canvas.width=w*d;g.canvas.height=h*d;g.scale(d,d)}pond.style.width=w+'px';pond.style.height=h+'px'
+b.fillStyle='#082d34';b.fillRect(0,0,w,h);glow(b,w*.33,h*.38,Math.max(w,h)*.68,'#267573','#082130')
+for(let i=0;i<2600;i++){let x=R()*w,y=R()*h,r=u*(.004+R()**4*.069),a=R()*T;oval(b,x,y,r,r*.74,'#01172448',a);oval(b,x-r*.1,y-r*.16,r*.92,r*.68,'#72978722',a)}
+for(let i=0;i<180;i++)glow(b,R()*w,R()*h,u*(.03+R()*.25),R()<.5?'#00192652':'#80d7a410','#0000')
+for(let [X,Y] of [[0,.2],[1,.8],[.08,1],[.92,0]])for(let j=0;j<19;j++){let x=X*w+(R()-.5)*u*.52,y=Y*h+(R()-.5)*u*.43,r=u*(.016+R()*.062);b.save();b.translate(x,y);b.rotate(R()*T);b.scale(1,.85);oval(b,3,8,r,r,'#001a2088');b.beginPath();b.moveTo(0,0);b.arc(0,0,r,.26,T);b.closePath();let f=b.createLinearGradient(-r,0,r,r);f.addColorStop(0,R()<.5?'#93aa55':'#568849');f.addColorStop(1,'#123e35');b.fillStyle=f;b.fill();for(let k=.3;k<T;k+=.23){b.strokeStyle='#deeb9726';b.beginPath();b.moveTo(0,0);b.lineTo(r*C(k),r*S(k));b.stroke()}b.restore()}
+for(let [x,y] of [[.12*u,.21*h],[w-.14*u,.82*h]]){glow(b,x,y,u*.08,'#071421','#0000');for(let k=0;k<36;k++){let a=k*2.4,r=u*(.026-.00048*k);oval(b,x+r*C(a),y+r*S(a),r,r*.34,k<14?'#e899ac':k<27?'#ffdbdd':'#fff3cd',a)}oval(b,x,y,u*.009,u*.009,'#f2bf44')}
+}
+window.addEventListener('resize',size);window.addEventListener('pageshow',size);size()
+function skin(i){let g=layer();g.canvas.width=440;g.canvas.height=220;g.translate(0,110);let red='#f54013',ink='#122029',milk='#fff4d9',gold='#ffbd25',base=[milk,milk,gold,ink,milk,'#809bb2',milk,milk,ink][i]
+for(let s of [-1,1])for(let k=0;k<25;k++){let a=k/24;oval(g,155+a*22,s*(64+a*16),45-a*17,7,'#ffefe251',s*(.65-a*.55));oval(g,260,s*30,27,6,'#ffebcc38',s*.6)}
+g.beginPath();g.moveTo(15,0);g.bezierCurveTo(19,-93,200,-72,320,-15);g.lineTo(353,-9);g.lineTo(353,9);g.bezierCurveTo(243,26,193,73,96,60);g.bezierCurveTo(42,55,15,28,15,0);g.clip();g.fillStyle=base;g.fillRect(0,-100,360,200)
+if(i===4)oval(g,62,0,28,28,red)
+else if(i!==2)for(let j=0;j<6;j++){let x=57+j*49,y=(R()-.5)*65,col=base===ink?(i===3&&j%2?red:milk):i===1&&j%2?ink:red;if(i===5)y=55*(j%2?1:-1);for(let k=0;k<42;k++)oval(g,x+R()*50-25,y+R()*48-24,7+R()*12,6+R()*14,col)}
+for(let x=105;x<356;x+=10)for(let y=-68;y<70;y+=12){oval(g,x,y+x%4*3,7,6,'#311a2025');oval(g,x-1,y+x%4*3-1,6,5,'#fff8d625')}
+let f=g.createLinearGradient(0,-65,0,65);['#07151baa','#ffffff44','#ffffff05','#132034aa'].forEach((v,k)=>f.addColorStop(k/3,v));g.fillStyle=f;g.fillRect(0,-80,355,160);oval(g,217,0,70,5,'#fff9de66');for(let s of [-1,1]){oval(g,59,s*44,9,6,'#bf9957');oval(g,58,s*44,7,5,'#080e19');oval(g,56,s*44,2,2,'white')}g.resetTransform();for(let s of [-1,1])for(let j=0;j<30;j++)oval(g,376,110+s*(9+j*.45),32+j*.84,2.8,'#fff0d955',s*j*.024);return g.canvas}
+let fish=Array.from({length:9},(_,i)=>({img:skin(i),x:[.43,.68,.26,.77,.46,.19,.82,.36,.63][i],y:[.29,.56,.68,.16,.77,.44,.4,.52,.89][i],a:i*2.3,v:0,L:[.39,.35,.31,.22,.25,.24,.28,.18,.2][i],q:0}))
+const by=id=>document.getElementById(id),moon=by('moon'),toggle=by('nightToggle'),cover=by('nightEnd'),mode=by('mode'),bar=document.querySelector('header')
+let priorMode=true,lock=null,reveal=0,timer,notice,night=0
+const smooth=x=>{x=cl(x);return x*x*(3-2*x)}
+async function awake(){if(!window.sleepAt||cover.hidden===false||document.hidden)return;try{let l=await navigator.wakeLock.request('screen');if(window.sleepAt&&cover.hidden)lock=l;else l.release()}catch{}}
+document.addEventListener('visibilitychange',awake)
+function endNight(){
+ if(!window.sleepAt)return
+ on.checked=false;by('testSound').pause();window.audio?.();cover.hidden=false;window.tracePond?.finish();lock?.release();if(panel.open)panel.close()
+}
+function switchNight(){
+ let enter=!window.sleepAt
+ clearTimeout(timer);clearTimeout(notice);cover.hidden=true
+ if(enter){window.tracePond?.begin();priorMode=mode.checked;mode.checked=true;window.sleepAt=Date.now();reveal=Date.now()+6500;timer=setTimeout(endNight,900000);awake()}
+ else{window.sleepAt=0;mode.checked=priorMode;lock?.release();night=0;bar.style.opacity=1;pond.style.filter='';pond.style.opacity=1}
+ mode.disabled=duration.disabled=reset.disabled=by('testSound').hidden=enter
+ moon.setAttribute('aria-pressed',String(enter));toggle.textContent=enter?'入眠モードを終了する':'入眠モードを始める'
+ toggle.nextElementSibling.textContent=enter?'入眠中は通常の時間設定を休止します。暗転後は画面をタップすると戻れます。':'15分で夕暮れから月夜へ。最後は暗転し、音も止まります。'
+ by('testSound').pause();if(panel.open)panel.close();window.audio?.()
+ hint.innerHTML=enter?'<span>入眠モード · 15分　月を押すと終了</span>':'<span>通常の池に戻りました</span>';hint.style.opacity=1;notice=setTimeout(()=>hint.style.opacity=0,5000)
+}
+moon.onclick=toggle.onclick=cover.onclick=switchNight
+function dusk(){
+ let amber=S(Math.PI*cl(night/.65)),blue=smooth((night-.25)/.48)
+ c.save();c.fillStyle='rgba(199,87,29,'+(.31*amber)+')';c.fillRect(0,0,w,h)
+ c.fillStyle='rgba(12,16,56,'+(.61*blue)+')';c.fillRect(0,0,w,h)
+ c.globalAlpha=blue;let x=w*.68,y=h*.26,r=u*.046
+ glow(c,x,y,r*4,'#ffe9bc99','#fff0');oval(c,x,y,r,r,'#ffe6b9')
+ for(let j=1;j<38;j++)oval(c,x+r*.38*S(j*7+t*.7),y+r+j*r*.18,r*(.2+.6*S(j*3+t)**2),.7,'#ffedc45a')
+ c.restore()
+}
+function touch(e){reveal=Date.now()+6000;let x=e.clientX,y=e.clientY;if(p)dist+=D(x-p.x,y-p.y);p={x,y};if(!started){started=true;hint.style.opacity=0}if(!rings.length||t-rings.at(-1).t>.22)rings.push({x,y,t})}
+pond.onpointerdown=e=>{if(on.checked)window.audio?.();pond.setPointerCapture(e.pointerId);touch(e)};pond.onpointermove=e=>{if(p)touch(e)};pond.onlostpointercapture=()=>p=null
+reset.onclick=()=>{window.tracePond?.reset();if(done){on.checked=true;window.audio?.()}voyage=age=calm=0;started=done=false;log=[];hint.innerHTML='<span>指を置いて、ゆっくりと</span>';hint.style.opacity=1;panel.close()}
+duration.onchange=reset.onclick
+csv.onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['seconds,speed_px_s,touch,nearby\n'+log.join('\n')]));a.download='seichi.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function frame(now){let dt=Math.min(.06,(now-last)/1000)||.016;last=now;let sleeping=!!window.sleepAt
+ if(sleeping){
+ night=cl((Date.now()-window.sleepAt)/900000)
+ if(night>=1&&cover.hidden)endNight()
+ if(!cover.hidden){requestAnimationFrame(frame);return}
+ bar.style.opacity=Date.now()<reveal?1:.24*(1-night)
+ pond.style.opacity=String((1-.7*smooth(night))* (1-smooth((night-.78)/.22)))
+ pond.style.filter='blur('+(2*smooth(night))+'px)'
+ }
+ dt*=1-.83*smooth(night);t+=dt;if(!sleeping&&started&&!done&&!panel.open&&!document.getElementById("historyView").open)age+=dt;let end=+duration.value;if(!sleeping&&end&&age>=end&&!done){done=true;window.tracePond?.finish();hint.innerHTML='<span>おつかれさまでした。ゆっくり池を眺めてください</span>';hint.style.opacity=1;on.checked=false;window.audio?.()}
+speed+=(dist/dt-speed)*dt*5;dist=0;let limit=u*(.72-.61*cl(age/(end||600)));calm+=((p&&!done?cl(1-speed/limit):0)-calm)*dt*.7
+// Mirror adjoining stretches of water so their edges meet continuously.
+if(!panel.open)voyage+=dt
+let pace=.055+.945*Math.exp(-4*voyage/(end||600))
+let drift=panel.open?0:Math.min(h*.038,u*.064)*pace
+travel=(travel+dt*drift/h)%2
+let offset=Math.round(travel*h)
+for(let n=-2;n<=0;n++){
+ let top=offset+n*h
+ if(top>=h||top+h<=0)continue
+ c.save();c.translate(0,top+(n%2?h:0));if(n%2)c.scale(1,-1)
+ c.drawImage(b.canvas,0,0,w,h);c.restore()
+}
+let near=0
+fish.forEach((f,i)=>{let x=f.x*w,y=f.y*h,L=f.L*u,A=t*.32+i*2.4,tx=p?p.x+u*(.09+i*.013)*C(A):0,ty=p?p.y+u*(.09+i*.013)*S(A):0;f.q+=(cl((calm-.08*i)*4)-f.q)*dt*.9;let dx=tx-x,dy=ty-y,d=D(dx,dy)||1;if(p&&D(x-p.x,y-p.y)<u*.27)near++
+let a=f.a+.65*S(t*.71+i*4)+.33*C(t*.37+i),k=f.q,X=C(a)*(1-k)+k*dx/d,Y=S(a)*(1-k)+k*dy/d
+for(let o of fish)if(o!==f){let m=x-o.x*w,n=y-o.y*h,r=D(m,n)||1,F=cl(1-r/(u*.145))*2;X+=m/r*F;Y+=n/r*F}
+let edge=u*.15;X+=3*(cl(1-x/edge)-cl(1-(w-x)/edge));Y+=3*(cl(1-y/edge)-cl(1-(h-y)/edge));let da=Math.atan2(Y,X)-f.a;f.a+=Math.max(-1.35,Math.min(1.35,Math.atan2(S(da),C(da))*2))*dt;f.v+=dt*(.043+.016*S(t*1.6+i)+k*(.16*cl(d/u*3)-.022)-f.v);f.x+=C(f.a)*dt*u*f.v*(.78+.22*pace)/w;f.y+=(S(f.a)*u*f.v*(.78+.22*pace)+drift*.22*(1-f.q)*cl((h-y)/edge))*dt/h
+c.save();c.translate(x,y);c.rotate(f.a+Math.PI);c.scale(L/440,L*.70/440);glow(c,28,24,172,'#00121dab','#0000');for(let j=0;j<440;j+=4){let z=j/440;c.drawImage(f.img,j,0,4,220,j-145,Math.round(-110+z*z*44*S(t*(3+i*.08)-z*4+i)),4.6,220)}c.restore()})
+for(let j=0;j<125;j++){let x=(j*173.31+t*2)%w,y=(j*97.17+travel*h*1.5+4*S(t*.5+j))%h;oval(c,x,y,1+j%3,.8,'#ffe9a65a')}
+rings=rings.filter(r=>t-r.t<2);for(let r of rings){let v=(t-r.t)/2;c.strokeStyle='rgba(211,255,245,'+(.52*(1-v))+')';c.beginPath();c.ellipse(r.x,r.y,4+v*u*.24,4+v*u*.21,0,0,T);c.stroke()}
+if(sleeping)dusk();c.globalAlpha=1-smooth((night-.12)/.28);if(breath.checked&&c.globalAlpha>0)try{let z=(sleeping?night*900:t)%10,v=(1-C(Math.PI*(z<4?z/4:(10-z)/6)))/2,r=u*(.06+.09*v);glow(c,w/2,h/2,r,'#fff2bb55','#fff0');c.strokeStyle='#fff9';c.beginPath();c.arc(w/2,h/2,r,0,T);c.stroke();c.save();c.textAlign="center";c.font="17px serif";c.shadowColor="black";c.shadowBlur=6;c.fillStyle="ivory";c.fillText(z<4?"吸う":"吐く",w/2,h/2+6);c.restore()}catch(e){breath.checked=false;console.error(e)}
+c.globalAlpha=1;if(!sleeping&&started&&!done&&age>=log.length)log.push([Math.floor(age),Math.round(speed),+!!p,near]);if(panel.open)stats.textContent='経過 '+Math.floor(age)+' 秒　記録 '+log.length+' 件（この画面内のみ）';requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+// A single native stereo media stream keeps both channels and water in sync.
+
+window.pondReady=true
+})()
+</script><script defer src="pond.js?v=19"></script><script>
+(()=>{
+if(window.audio)return
+const [player,on,beat,water,level,playing,wave,sound,testSound,restartSound,panel,pond,mode,detail]='mainAudio on beat water level playing wave sound testSound restartSound panel pond mode detail'.split(' ').map(id=>document.getElementById(id))
+const gap=document.getElementById('gap'),pitch=document.getElementById("pitch"),osc=[]
+const T=2*Math.PI,S=Math.sin,R=Math.random
+let ctx,g,n,testing=false,key='0/true/65/440',url,err='',last=-1,moving=false
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+function mix(test=false){
+ const rate=16000,n=rate*(test?10:12),buf=new ArrayBuffer(44+n*4),v=new DataView(buf)
+ for(const [pos,str] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])for(let i=0;i<str.length;i++)v.setUint8(pos+i,str.charCodeAt(i))
+ for(const [pos,num] of [[4,36+n*4],[16,16],[24,rate],[28,4*rate],[40,n*4]])v.setUint32(pos,num,true)
+ for(const [pos,num] of [[20,1],[22,2],[32,4],[34,16]])v.setUint16(pos,num,true)
+ let noise=0,g=beat.checked?level.value*.0024:0
+ for(let i=0;i<n;i++){
+ if(test){let t=i/rate,k=t<2?0:t<4?1:2,f=Math.max(0,Math.min(1,(t-[0,2,4][k])*30,([2,4,10][k]-t)*30));for(let j=0;j<2;j++)v.setInt16(44+i*4+j*2,(k===2||k===j)?4000*f*S(T*(200+8*j)*t):0,true);continue}
+ noise=.94*noise+.035*(R()-.5)
+ let fade=Math.min(1,i/400,(n-i-1)/400)
+ for(let j=0;j<2;j++)v.setInt16(44+i*4+j*2,32767*fade*(noise*water.value/70+g*S(T*(+pitch.value+j*Number(gap.value))*i/rate)),true)
+ }
+ return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))
+}
+
+function report(){
+ const alt=mode.checked,time=alt?(ctx?.currentTime||0):player.currentTime
+ const live=alt?ctx?.state==='running':!player.paused
+ const label=testing?'左右を確認中':!on.checked?'消音':err?err:!live?'水面にタッチ':!moving?'開始待ち':(beat.checked&&+level.value?gap.value+' Hz':+water.value?'水音':'音量 0')+' · '+Math.floor(time)+'秒'
+ playing.textContent=label;detail.textContent=(alt?'直接合成':'音声ファイル')+'　'+label+'　'+time.toFixed(1)+' 秒'
+ wave.setAttribute('d',on.checked?'M16 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m0-6-6 6')
+ sound.setAttribute('aria-pressed',String(on.checked))
+ return time
+}
+setInterval(()=>{let x=report();moving=x!==last;last=x},500)
+function fades(){
+ if(!ctx||!g||!n)return
+ let now=ctx.currentTime,elapsed=window.sleepAt?(Date.now()-window.sleepAt)/1000:0
+ for(let [node,volume,start,end] of [[g,beat.checked?level.value*.0024:0,300,780],[n,water.value/70,600,900]]){
+ let a=node.gain,scale=Math.max(0,Math.min(1,(end-elapsed)/(end-start)))
+ a.cancelScheduledValues(now);a.setValueAtTime(a.value,now);a.linearRampToValueAtTime(volume*scale,now+.18)
+ if(window.sleepAt&&elapsed<end){a.linearRampToValueAtTime(volume*scale,now+Math.max(.19,start-elapsed));a.linearRampToValueAtTime(0,now+Math.max(.2,end-elapsed))}
+ }
+}
+function synth(){
+ if(!ctx){
+ ctx=new AudioContext();g=ctx.createGain();g.gain.value=0;g.connect(ctx.destination)
+ let stereo=ctx.createChannelMerger(2);stereo.connect(g)
+ for(let i=0;i<2;i++){let o=ctx.createOscillator();osc.push(o);o.frequency.value=+pitch.value+i*Number(gap.value);o.connect(stereo,0,i);o.start()}
+ n=ctx.createGain();n.gain.value=0;n.connect(ctx.destination)
+ let b=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),d=b.getChannelData(0),v=0
+ for(let i=0;i<d.length;i++)d[i]=v=.94*v+.035*(R()-.5)
+ let src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.connect(n);src.start()
+ }
+ osc.forEach((o,i)=>o.frequency.setTargetAtTime(+pitch.value+i*Number(gap.value),ctx.currentTime,.02))
+ fades()
+ return ctx.resume()
+}
+function fail(e){err=e.name==='NotAllowedError'?'水面にタッチ':e.name;report()}
+function display(){
+ for(const el of [water,level])document.getElementById(el.id+'Val').textContent=el.value+'%'
+ document.getElementById('frequencies').textContent='左 '+pitch.value+' Hz　右 '+(+pitch.value + +gap.value)+' Hz　差 '+gap.value+' Hz'
+}
+for(const el of [water,level])el.oninput=()=>{display();if(mode.checked&&on.checked&&!testing)run()}
+document.getElementById('both').onclick=()=>{testSound.pause();testing=false;on.checked=beat.checked=true;if(!+water.value)water.value=55;if(!+level.value)level.value=20;run()}
+function run(){
+ display()
+ err=''
+ if(!on.checked||testing||!mode.checked)ctx?.suspend()
+ if(!on.checked||testing||mode.checked)player.pause()
+ if(!on.checked||testing)return report()
+ try{
+ if(mode.checked)synth().catch(fail)
+ else{
+ let k=[water.value,beat.checked,level.value,pitch.value,gap.value].join('/')
+ if(k!==key||player.error){if(url)URL.revokeObjectURL(url);url=mix();player.src=url;key=k}
+ player.muted=false;player.play().then(()=>err='').catch(e=>{if(e.name!=='AbortError')fail(e)})
+ }
+ }catch(e){fail(e)}
+ report()
+}
+window.audio=run
+testSound.src=mix(true)
+testSound.onplay=()=>{testing=true;run()}
+testSound.onpause=()=>{testing=false;report()}
+restartSound.onclick=()=>{testSound.pause();testing=false;on.checked=true;run()}
+panel.onclose=()=>{testSound.pause();testing=false;run()}
+sound.onclick=()=>{testSound.pause();testing=false;on.checked=!(mode.checked?ctx?.state==='running':!player.paused);run()}
+playing.onclick=()=>panel.showModal()
+for(let el of [on,beat,water,level,mode,pitch,gap])el.onchange=()=>{testSound.pause();testing=false;run()}
+function resumeOnFirstInteraction(event) {
+ if (!on.checked || testing || !mode.checked || ctx?.state === 'running') return;
+ if (event.target.closest?.('#sound, #on, #testSound')) return;
+ run();
+}
+for (const eventName of ['touchend','pointerup','keydown','click']) {
+ document.addEventListener(eventName, resumeOnFirstInteraction, {capture:true, passive:true});
+}
+for(let ev of ['touchend','click'])pond.addEventListener(ev,()=>{if(on.checked)run()},{passive:true})
+document.getElementById("solo").onclick=()=>{testSound.pause();testing=false;on.checked=beat.checked=true;water.value=0;if(!+level.value)level.value=20;run()}
+document.getElementById('waterOnly').onclick=()=>{testSound.pause();testing=false;on.checked=true;beat.checked=false;if(!+water.value)water.value=55;run()}
+window.addEventListener('pageshow', event => {
+ if (!event.persisted) { on.checked=true; run() }
+})
+pitch.value=250;gap.value=6;on.checked=beat.checked=true;water.value=55;level.value=20;mode.checked=true;run()
+})()
+
+</script><script defer src="sound.js?v=24"></script><script>
+(()=>{
+if(window.tracePond)return
+const el=id=>document.getElementById(id),canvas=el('pond'),page=el('historyView'),clock=()=>performance.now()
+let start=null,stop=null,held=null,rows=[],selected=-1,paused=null
+const bin=i=>rows[i]??=( {n:0,d:0,t:0,blinkCount:0,trackedMs:0,closedMs:0} )
+function begin(){if(start===null)start=clock()}
+function advance(now,d=0){
+ if(!held)return
+ let a=held.time,b=Math.max(a,now-start),length=b-a
+ if(!length){bin(Math.floor(a/1000)).d+=d;return}
+ while(a<b){let i=Math.floor(a/1000),end=Math.min(b,(i+1)*1000),v=bin(i);v.t+=end-a;v.d+=d*(end-a)/length;a=end}
+ held.time=b
+}
+function release(){advance(clock());held=null}
+canvas.addEventListener('pointerdown',e=>{
+ if(held||stop!==null)return
+ begin();let time=clock()-start;held={id:e.pointerId,x:e.clientX,y:e.clientY,time};bin(Math.floor(time/1000)).n++
+})
+function move(e){
+ if(!held||held.id!==e.pointerId)return
+ let d=Math.hypot(e.clientX-held.x,e.clientY-held.y)
+ advance(clock(),d);held.x=e.clientX;held.y=e.clientY
+}
+canvas.addEventListener('pointermove',move)
+canvas.addEventListener('pointerup',e=>{if(held?.id===e.pointerId){move(e);release()}})
+for(let name of ['pointercancel','lostpointercapture'])canvas.addEventListener(name,release)
+window.addEventListener('blur',release)
+function recordEyes(now, validMs, count, closedMs=0){
+ if(stop!==null)return
+ begin()
+ const end=Math.max(0,now-start)
+ let cursor=Math.max(0,end-validMs)
+ while(cursor<end){
+   const index=Math.floor(cursor/1000)
+   const next=Math.min(end,(index+1)*1000)
+   bin(index).trackedMs+=next-cursor
+   bin(index).closedMs+=closedMs*(next-cursor)/validMs
+   cursor=next
+ }
+ if(count)bin(Math.max(0,Math.ceil(end/1000)-1)).blinkCount+=count
+}
+window.tracePond={begin,recordEyes,finish(){if(stop!==null)return;release();stop=clock();if(!el('nightEnd').hidden&&page.open)page.close()},reset(){start=stop=held=paused=null;rows=[];selected=-1}}
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+function elapsed(){return start===null?0:Math.max(0,((stop??paused??clock())-start)/1000)}
+function groups(step){
+ let t=elapsed(),out=[]
+ for(let i=0;i<Math.max(Math.ceil(t),rows.length);i+=step){
+ let n=0,d=0,ms=0,blinkCount=0,trackedMs=0,closedMs=0
+ for(let j=i;j<i+step;j++){let v=rows[j];if(v){n+=v.n;d+=v.d;ms+=v.t;blinkCount+=v.blinkCount;trackedMs+=v.trackedMs;closedMs+=v.closedMs}}
+ out.push({a:i,b:Math.min(i+step,Math.max(i,t)),n,d,ms,blinkCount,trackedMs,closedRate:trackedMs?100*closedMs/trackedMs:null,blinkRate:trackedMs?blinkCount*60000/trackedMs:null,v:ms?d*1000/ms:null})
+ }
+ return out
+}
+function draw(data,key,color){
+ let max=key==="closedRate"?100:Math.max(2,Math.ceil(data.reduce((m,r)=>Math.max(m,r[key]||0),0)/2)*2),step=300/data.length
+ let s='<svg style="width:100%;height:auto;display:block" viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" fill="#bfd6ce" font-size="12">'
+ for(let j=0;j<3;j++){let y=114-49*j;s+='<path d="M42 '+y+'h300" stroke="#ffffff23"/><text x="36" y="'+(y+4)+'" text-anchor="end">'+max*j/2+'</text>'}
+ let prev=null
+ data.forEach((r,i)=>{let x=42+(i+.5)*step,v=r[key],y=114-98*v/max
+ if(i===(selected<0?data.length-1:selected))s+='<rect x="'+(x-step/2)+'" y="10" width="'+Math.max(1,step)+'" height="108" fill="#ffffff10"/>'
+ if(v===null){prev=null;return}
+ if(key==='n'){let width=Math.min(28,step*.72);s+='<rect rx="1" x="'+(x-width/2)+'" y="'+y+'" width="'+width+'" height="'+(114-y)+'" fill="'+color+'"/>'}
+ else{if(prev)s+='<path d="M'+prev+' L'+x+' '+y+'" stroke="'+color+'" stroke-width="2"/>';s+='<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="'+color+'"/>';prev=x+' '+y}
+ })
+ let every=Math.ceil(data.length/4)
+ data.forEach((r,i)=>{if(i%every===0)s+='<text x="'+(42+i*step)+'" y="139" text-anchor="middle">'+fmt(r.a)+'</text>'})
+ return s+'</svg>'
+}
+function render(){
+ if(!page.open)return
+ let data=groups(+el('intervalSize').value),r=data[selected]||data.at(-1)
+ el('summaryLine').textContent='経過 '+fmt(elapsed())+'　合計 '+data.reduce((v,r)=>v+r.n,0)+' 回'
+ el('blinkChart').innerHTML=draw(data,'blinkRate','#b8a2ff')
+ el('blinkDetail').textContent=r&&r.trackedMs?fmt(r.a)+'〜'+fmt(r.b)+'　'+r.blinkRate.toFixed(1)+' 回/分（'+r.blinkCount+' 回／追跡 '+(r.trackedMs/1000).toFixed(1)+' 秒）':'この区間の有効な瞬目データはありません'
+ el('closedChart').innerHTML=draw(data,'closedRate','#fed395')
+ el('closedDetail').textContent=r?.trackedMs?fmt(r.a)+'〜'+fmt(r.b)+'　閉眼率 '+r.closedRate.toFixed(1)+'%':'この区間の有効な追跡データはありません'
+ el('counts').innerHTML=draw(data,'n','#7ad7c1')
+ el('speeds').innerHTML=draw(data,'v','#ffba79')
+ el('reading').textContent=r?fmt(r.a)+'〜'+fmt(r.b)+'　'+r.n+' 回　'+(r.v===null?'接触なし':r.v.toFixed(1)+' px/秒'):'池に触れると記録が始まります'
+ el('saveTouches').disabled=!r
+}
+for(let id of ['counts','speeds','blinkChart','closedChart'])el(id).onclick=e=>{let b=el(id).getBoundingClientRect(),n=groups(+el('intervalSize').value).length;selected=Math.min(n-1,Math.max(0,Math.floor(((e.clientX-b.left)*360/b.width-42)*n/300)));render()}
+el('intervalSize').onchange=()=>{selected=-1;render()}
+function openView(){release();selected=-1;page.showModal();render()}
+el('chartButton').onclick=el('showCharts').onclick=openView
+page.onclose=()=>{if(paused!==null){start+=clock()-paused;paused=null}}
+setInterval(render,1000)
+el('saveTouches').onclick=()=>{let a=document.createElement('a');a.download='seichi-touch.csv';a.href=URL.createObjectURL(new Blob(['start_s,end_s,touches,contact_s,distance_px,speed_px_s,blinks,eye_tracking_s,blink_rate_per_min,closed_eye_percent\n'+groups(1).map(r=>[r.a,r.b,r.n,r.ms/1000,r.d,r.v??'',r.blinkCount,r.trackedMs/1000,r.blinkRate??'',r.closedRate??''].join(',')).join('\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+})()
+
+</script><script defer src="tracking.js?v=26"></script></html>
